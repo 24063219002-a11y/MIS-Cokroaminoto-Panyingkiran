@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LMS MIS Cokroaminoto Panyingkiran</title>
+<style>
+:root{--g:#166534;--d:#104d28;--m:#eaf5ed;--gold:#d4a017;--ink:#183128;--mu:#64756d;--ln:#e2eae4}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",sans-serif;background:#f6f9f6;color:var(--ink)}
+.hidden{display:none!important}button{cursor:pointer;font:inherit}
+input,select{font:inherit;border:1px solid #d5e2d8;border-radius:9px;padding:10px 12px;min-height:41px;width:100%;background:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold)}
+.btn{border:1px solid var(--ln);background:#fff;border-radius:9px;padding:9px 14px;font-weight:700;min-height:38px}
+.btn:hover{background:var(--m)}.p{background:var(--g);border-color:var(--g);color:#fff}.p:hover{background:var(--d)}
+.sm{min-height:30px;padding:4px 10px;font-size:12px}
+#login{min-height:100vh;display:grid;place-items:center;background:var(--g);padding:20px}
+.box{background:#fff;border-radius:18px;padding:30px;width:min(100%,420px)}
+.box h1{font-size:22px;margin:0 0 4px}.box p{color:var(--mu);margin:0 0 18px;font-size:14px}
+.tabs{display:flex;gap:6px;margin-bottom:16px}.tabs button{flex:1}.tabs .on{background:var(--g);color:#fff;border-color:var(--g)}
+label{display:block;font-size:12px;font-weight:800;margin:12px 0 6px;color:#50685a}
+.err{color:#9b2525;font-size:13px;font-weight:700;margin-top:10px}
+header{background:#fff;border-bottom:1px solid var(--ln);padding:12px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header b{font-size:16px}header small{display:block;color:var(--mu)}
+nav{background:var(--g);padding:8px 22px;display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:transparent;border:0;color:#dbede0;padding:9px 14px;border-radius:9px;font-weight:700}
+nav button.on,nav button:hover{background:#ffffff26;color:#fff}
+main{max-width:1200px;margin:auto;padding:24px 22px}
+.card{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:20px;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.stats .card{margin:0}.stats span{color:var(--mu);font-size:13px;font-weight:700}.stats strong{display:block;font-size:30px;margin-top:6px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:14px}.bar>*{flex:1;min-width:150px}.bar .btn{flex:none}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{background:#f5f9f6;font-size:12px;text-align:left}th,td{padding:11px 12px;border-bottom:1px solid var(--ln);font-size:13px}
+td input{width:76px;min-height:34px;padding:5px;text-align:center}
+.tag{background:#e9f6ed;color:var(--g);border-radius:99px;padding:3px 10px;font-size:11px;font-weight:800}
+.off{background:#eee;color:#555}.fin{font-weight:800;color:var(--g)}
+.note{background:#edf7ee;color:var(--g);border:1px solid #cbe6d0;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:700;margin:12px 0}
+dialog{border:0;border-radius:16px;padding:24px;width:min(94vw,480px)}dialog::backdrop{background:#10291c99}
+.sub{color:var(--mu);font-size:13px}h2{margin:0 0 4px}
+</style>
+</head>
+<body>
+
+<div id="login">
+ <div class="box">
+  <h1>LMS MIS Cokroaminoto Panyingkiran</h1>
+  <p>Masuk sesuai peran Anda.</p>
+  <div class="tabs" id="tabs">
+   <button class="btn on" data-r="admin">Admin</button><button class="btn" data-r="guru">Guru</button><button class="btn" data-r="siswa">Siswa</button>
+  </div>
+  <form id="lf" autocomplete="off">
+   <label id="l1" for="f1">Username</label><input id="f1" required>
+   <div id="pw"><label for="f2">Password</label><input id="f2" type="password"></div>
+   <p id="le" class="err hidden" role="alert"></p>
+   <button class="btn p" style="width:100%;margin-top:16px">Masuk</button>
+  </form>
+ </div>
+</div>
+
+<div id="app" class="hidden">
+ <header><div><b>MIS Cokroaminoto Panyingkiran</b><small id="who"></small></div><button class="btn" id="out">Keluar</button></header>
+ <nav id="nav"></nav>
+ <main id="view"></main>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="df"><h2 id="dt"></h2><div id="dfields"></div><p id="de" class="err hidden"></p>
+ <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px"><button type="button" class="btn" id="dc">Batal</button><button class="btn p">Simpan</button></div></form></dialog>
+
+<script>
+/* ===== KONFIGURASI ===== */
+// Password admin disimpan sebagai hash SHA-256 (bawaan: admin123). Ganti: lihat README/panduan.
+const ADMIN={user:'admin',hash:'240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9'};
+const YEAR='2026/2027',KEY='lms_mis_v1';
+const MAPEL=["Al-Qur'an Hadis","Akidah Akhlak","Fikih","Sejarah Kebudayaan Islam","Bahasa Arab","Pendidikan Pancasila","Bahasa Indonesia","Matematika","IPAS","Seni Budaya","PJOK"];
+const KELAS=["Kelas 2","Kelas 3","Kelas 4","Kelas 5"];
+const R={
+"Kelas 2":"ARFAN FADIL PRANAJA,3185898499;SALVINA FATYA,3198880761;AZAHRA LAMIA ZAELANI,3186719627;FITRIA CAHYA HERDIANI,3192390223;FEBBY PUTRI MAHARANI,3181060133;HANA ALIFIA,3185226012;RAMDAN NUGRAHA,3191401795;ANNISA DZAKIRA ERSYA PUTRI,3183307545;ELFIRA MEYRIANA NURCAHYA,3187876806;WIDI ADRIANSYAH,3190489132;NATASHA AULIA PUTRI,3207578377;MUHAMMAD RAHMADIN ABID,3185041992;KHAILA RIZQIA MUSLIM,3187360326;NAURA HILYA ARIZA,3186274803;MUHAMMAD RAMDAN,3189857811;KARISA AULIA MARYAM,3180949133;NADIA ADZRA IZZATUNISA,3193803566;RD RAMA MAULANA ALBAHRI,3186101334;NAIRA SYAKILA AZZAHRA,3185399208;RISYA NUR SYAFILA,3187303932;GARRA RENDIANSYAH,3186644939;SITI AZKA DINA HORIAH,3187572818;GEMILANG RAHAYU RAGA,3193045752;AL FATHIR BUDIAWAN,3186764151;IKHWAN ZAMHURI SYAQIB,3181990732;RAFA RIZKY ARKANA,3183196300;MUHAMMAD YUKI ALHIZRI,3180566146;HILYA KHOIRUNISA,3181832269",
+"Kelas 3":"ABDAN SYUKRON AL ALI,3172543551;AHMAD SULTAN RAMADAN,3175446031;AL GHAZALI FIRDAUS,3189489676;ANDRA AL FAHREZI,3172651962;ARSYILA ADREENA FARZANA,3176825822;ASEP RASYIDIN,3170846114;AZKA MAULANA PADIL,3174538659;AZKA NURFALAH,3175507791;FILZAH TSANIYAH,3170406129;GILANG RAMDANI,3185673404;HAPIDZ ATHALLA SAPAR,3174325559;HINODE JANUAREZA,3185378952;ISMAIL BAYHAQIE,3173195206;KHANSA HAURA SAKHI,3170168663;MUHAMAD NIZAM,3171541840;NAZRIEL ILHAM,3172506261;PUTRI VIOALA,3182824818;RANGGA ADYTIA,3171201883;SYAKIRINA HUMAIRA AIMAN,3170032621;NAGITA SAILA MARWAH,3172198001;ADELIA PUTRI AZZAHRA,3177402139;MUHAMAD FAUZAN,3175475565;RADIT TIA SEPTIAN,3170856663;RAISA NAJWA,3175842262;WULAN SITI NURJANAH,3177464886;YASYPA ARSYLA,3172758481;RIDHO HAIKAL ADITAMA,3180464836;KARLA NUR AQILLA,3174091688;ZAIDAN MAULANA,3175785411;BILLY PRANATA SEBAYANG,3170870033",
+"Kelas 4":"HAPIZAH AILA PUTRI,3162449922;MUHAMMAD FAHRI,3160762435;NENG RANI MURSIDAH,3169545305;ADITIYA RIFQI,3162082989;ASKA,3166067787;ARKAN ARSALAN WIGUNA,3167010683;NENG MAYA NUR FADILAH,3160869529;ADWA RAFHARDAN,3161739549;MUHAMMAD WILDAN ARJUNA,3165844475;SAILA NAUFALYN,3169653943;DELVINA RAMADHANI,3163613309;NUR ASYIAH,3162643987;REVINA APRILIANA HERDIANA,3164666523;FAZRI FATIH FARHAT,3162569439;APIPAH NURAPIANI,3162617179;ELSA ARYANTI,3169852887;NANDA WIDIA PUTRI,3168715089;ANGGA MAULANA,3167567070;IHSAN HIDAYATULLOH,3161818952;NABILLA ALYSAA AZZAHRA,3167507454;REVA NURUL ANGRAENI,3186657303;SYAIRA AL ANNAYA,3176069573;MUHAMMAD FAIDZAL,3174012298;ANISA FITRI YANI,3171945575;RE ALMERA AL THOFUNNISA,3164740529;NAILA PUTRI AISYAH,3156143394;CHAYRA FAYOLLA NADIFHA,3162417460;MOCHAMAD WILDAN NURPADILAH,3163560702",
+"Kelas 5":"MUHAMMAD SALMAN GUSTIAN,3151316168;AHMAD MAULANA SAHAYA,3149284290;MUHAMMAD ZIDAN AL GHOJALI,3152462862;RAISA AZAHRA,3158955740;ALYA NABILA RAMADHANI,3151969084;SRI MULYANI,3149906312;MUHAMMAD MIQDAM AL FATIH,3159702127;GILANG NURDIANSYAH,3149855034;ASYA DZIBRIL BUDIAWAN,3154110095;DALFA AL GIFARO FATURRAHMAN,3150148471;ALDO JULIAN,3154128336;SIGIT ADYTIA,3150949568;AZIZAH,3159047132;AFFAN AL FAQIH,3136925438;HAIDAR MUSYAFA KHAIRULLAH,3155744929;ALIFA HIBATILLAH,3161929932;KHALIFAH NUR FADILLAH,3155021108;ALIKA ALIFIA PUTRI,3154921761;DWI PUTRI ANGGRAENI,3155684261;RIPKI MAULANA,3148575105;REVALDI MUHAMMAD ARSYAD,3143542824;DALFI AL GIFARI FATURRAHMAN,3155770957;MUHAMMAD WILDAN NURONI,3158019888;SUCI NUR AULIYA,3158739686;SUBHAN PEBRIANA,3168069152;REVAN NURSIDIK,3159090291;ANJANI NUR CAHYATI,3156515350;CIKA MARWAHTI,3152517708;KAYLA BUNGA RAMDANI,3166005088;ANGGI NURAINI,3155127821;RAISYA NUR AZAHRA,3146891958"
+};
+
+/* ===== DATA (disimpan di localStorage browser) ===== */
+function seed(){return{
+ students:Object.entries(R).flatMap(([k,s])=>s.split(';').map(x=>{const[n,i]=x.split(',');return{nama:n,nisn:i,kelas:k}})),
+ teachers:[{nama:'Guru Contoh A',nuptk:'CONTOH-001',mapel:'Matematika',kelas:'Kelas 5',status:'Aktif'},{nama:'Guru Contoh B',nuptk:'CONTOH-002',mapel:'Bahasa Indonesia',kelas:'Kelas 4',status:'Aktif'}],
+ grades:{}}}
+let db;try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+db=db||seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('Penyimpanan penuh/diblokir browser.')}};
+
+/* ===== UTIL ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const FIELDS=['tugas','harian','formatif','sumatif'];
+const final=g=>{if(!g)return null;const v=FIELDS.map(f=>g[f]);return v.every(x=>x!==''&&x!=null)?v.reduce((a,x)=>a+Number(x),0)/4:null};
+// Hak akses: admin = semua; guru = siswa & nilai; siswa = hanya lihat nilai sendiri
+const PERM={admin:['dashboard','siswa','guru','nilai'],guru:['dashboard','siswa','nilai'],siswa:['nilai']};
+const LABEL={dashboard:'Dashboard',siswa:'Data Siswa',guru:'Data Guru',nilai:'Nilai'};
+let sess=null,page='';
+
+/* ===== LOGIN ===== */
+let role='admin';
+function setRole(r){role=r;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.r===r));
+ $('#l1').textContent=r==='admin'?'Username':r==='guru'?'NUPTK/NPK':'NISN';$('#pw').classList.toggle('hidden',r!=='admin');$('#f1').value='';$('#f2').value='';$('#le').classList.add('hidden')}
+$('#tabs').onclick=e=>{if(e.target.dataset.r)setRole(e.target.dataset.r)};
+$('#lf').onsubmit=async e=>{e.preventDefault();const a=$('#f1').value.trim();let s=null;
+ if(role==='admin'){if(a===ADMIN.user&&await sha($('#f2').value)===ADMIN.hash)s={role,name:'Administrator'}}
+ else if(role==='guru'){const t=db.teachers.find(x=>x.nuptk===a&&x.status==='Aktif');if(t)s={role,id:a,name:t.nama,mapel:t.mapel,kelas:t.kelas}}
+ else{const t=db.students.find(x=>x.nisn===a);if(t)s={role,id:a,name:t.nama}}
+ if(!s){$('#le').textContent='Data login tidak cocok atau akun tidak aktif.';$('#le').classList.remove('hidden');return}
+ sess=s;sessionStorage.setItem('lms_s',JSON.stringify(s));start()};
+function start(){$('#login').classList.add('hidden');$('#app').classList.remove('hidden');
+ $('#who').textContent=sess.name+' · '+sess.role.toUpperCase()+' · TP '+YEAR;
+ $('#nav').innerHTML=PERM[sess.role].map(p=>`<button data-p="${p}">${sess.role==='siswa'&&p==='nilai'?'Nilai Saya':LABEL[p]}</button>`).join('');go(PERM[sess.role][0])}
+$('#nav').onclick=e=>{if(e.target.dataset.p)go(e.target.dataset.p)};
+$('#out').onclick=()=>{sessionStorage.removeItem('lms_s');sess=null;$('#app').classList.add('hidden');$('#login').classList.remove('hidden');setRole('admin')};
+function go(p){if(!sess||!PERM[sess.role].includes(p))return;page=p;
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));({dashboard,siswa,guru,nilai})[p]()}
+
+/* ===== FORM DIALOG ===== */
+function form(title,fields,vals,onSave){$('#dt').textContent=title;$('#de').classList.add('hidden');
+ $('#dfields').innerHTML=fields.map(([k,l,t,o])=>`<label for="d_${k}">${l}</label>`+(t==='select'?`<select id="d_${k}">${o.map(x=>`<option${vals[k]===x?' selected':''}>${esc(x)}</option>`).join('')}</select>`:`<input id="d_${k}" value="${esc(vals[k]||'')}">`)).join('');
+ $('#df').onsubmit=ev=>{ev.preventDefault();const v={};fields.forEach(([k])=>v[k]=$('#d_'+k).value.trim());const m=onSave(v);
+  if(m){$('#de').textContent=m;$('#de').classList.remove('hidden')}else $('#dlg').close()};
+ $('#dlg').showModal()}
+$('#dc').onclick=()=>$('#dlg').close();
+const V=$('#view');
+const table=(h,rows)=>`<div class="wrap"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${h.length}" class="sub">Tidak ada data.</td></tr>`}</tbody></table></div>`;
+
+/* ===== HALAMAN ===== */
+function dashboard(){V.innerHTML=`<h2>Dashboard</h2><p class="sub">Ringkasan madrasah · Tahun Pelajaran ${YEAR}</p><div class="stats">
+ <div class="card"><span>Guru</span><strong>${db.teachers.length}</strong></div><div class="card"><span>Siswa</span><strong>${db.students.length}</strong></div>
+ <div class="card"><span>Kelas</span><strong>${KELAS.length}</strong></div><div class="card"><span>Mata Pelajaran</span><strong>${MAPEL.length}</strong></div></div>
+ ${KELAS.map(k=>`<span class="tag">${k}: ${db.students.filter(s=>s.kelas===k).length} siswa</span> `).join('')}`}
+
+function siswa(){V.innerHTML=`<h2>Data Siswa</h2><p class="sub">Admin dan guru dapat menambah, mengubah, dan menghapus siswa.</p><div class="card">
+ <div class="bar"><div><label for="q">Cari nama/NISN</label><input id="q" type="search"></div><div><label for="kf">Kelas</label><select id="kf"><option value="">Semua</option>${KELAS.map(k=>`<option>${k}</option>`).join('')}</select></div><button class="btn p" id="add">+ Tambah Siswa</button></div>
+ <div id="tb"></div><p class="sub" id="cnt"></p></div>`;
+ const draw=()=>{const q=$('#q').value.toLowerCase(),k=$('#kf').value;const l=db.students.filter(s=>(!k||s.kelas===k)&&(s.nama.toLowerCase().includes(q)||s.nisn.includes(q)));
+  $('#tb').innerHTML=table(['No','Nama','NISN','Kelas','Aksi'],l.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.nama)}</td><td>${esc(s.nisn)}</td><td>${esc(s.kelas)}</td><td><button class="btn sm" data-e="${esc(s.nisn)}">Edit</button> <button class="btn sm" data-d="${esc(s.nisn)}">Hapus</button></td></tr>`).join(''));
+  $('#cnt').textContent=`Menampilkan ${l.length} dari ${db.students.length} siswa`};
+ const fs=[['nama','Nama','text'],['nisn','NISN (10 digit)','text'],['kelas','Kelas','select',KELAS]];
+ const chk=(v,old)=>!v.nama?'Nama wajib diisi.':!/^\d{10}$/.test(v.nisn)?'NISN harus 10 digit angka.':db.students.some(s=>s.nisn===v.nisn&&s.nisn!==old)?'NISN sudah dipakai.':'';
+ $('#q').oninput=draw;$('#kf').onchange=draw;
+ $('#add').onclick=()=>form('Tambah Siswa',fs,{},v=>{const m=chk(v);if(m)return m;db.students.push(v);save();draw()});
+ $('#tb').onclick=e=>{const ed=e.target.dataset.e,de=e.target.dataset.d;
+  if(ed){const s=db.students.find(x=>x.nisn===ed);form('Edit Siswa',fs,s,v=>{const m=chk(v,ed);if(m)return m;if(v.nisn!==ed)for(const key of Object.keys(db.grades))if(key.endsWith('|'+ed)){db.grades[key.slice(0,-ed.length)+v.nisn]=db.grades[key];delete db.grades[key]}Object.assign(s,v);save();draw()})}
+  if(de){const s=db.students.find(x=>x.nisn===de);if(confirm('Hapus siswa '+s.nama+' beserta nilainya?')){db.students=db.students.filter(x=>x!==s);Object.keys(db.grades).forEach(k=>{if(k.endsWith('|'+de))delete db.grades[k]});save();draw()}}};
+ draw()}
+
+function guru(){if(sess.role!=='admin')return;V.innerHTML=`<h2>Data Guru</h2><p class="sub">Hanya admin. NUPTK/NPK dipakai guru untuk masuk.</p><div class="card">
+ <div class="bar"><button class="btn p" id="add">+ Tambah Guru</button></div><div id="tb"></div></div>`;
+ const fs=[['nama','Nama Guru','text'],['nuptk','NUPTK/NPK','text'],['mapel','Mata Pelajaran','text'],['kelas','Kelas Diampu','text'],['status','Status','select',['Aktif','Nonaktif']]];
+ const chk=(v,old)=>!v.nama||!v.nuptk?'Nama dan NUPTK/NPK wajib diisi.':db.teachers.some(t=>t.nuptk===v.nuptk&&t.nuptk!==old)?'NUPTK/NPK sudah dipakai.':'';
+ const draw=()=>$('#tb').innerHTML=table(['No','Nama','NUPTK/NPK','Mapel','Kelas','Status','Aksi'],db.teachers.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.nama)}</td><td>${esc(t.nuptk)}</td><td>${esc(t.mapel)}</td><td>${esc(t.kelas)}</td><td><span class="tag${t.status==='Aktif'?'':' off'}">${esc(t.status)}</span></td><td><button class="btn sm" data-e="${i}">Edit</button> <button class="btn sm" data-d="${i}">Hapus</button></td></tr>`).join(''));
+ $('#add').onclick=()=>form('Tambah Guru',fs,{status:'Aktif'},v=>{const m=chk(v);if(m)return m;db.teachers.push(v);save();draw()});
+ $('#tb').onclick=e=>{const t=db.teachers[e.target.dataset.e??e.target.dataset.d];if(!t)return;
+  if(e.target.dataset.e!==undefined)form('Edit Guru',fs,t,v=>{const m=chk(v,t.nuptk);if(m)return m;Object.assign(t,v);save();draw()});
+  else if(confirm('Hapus guru '+t.nama+'?')){db.teachers=db.teachers.filter(x=>x!==t);save();draw()}};
+ draw()}
+
+function nilai(){sess.role==='siswa'?nilaiSiswa():nilaiStaf()}
+function nilaiSiswa(){const s=db.students.find(x=>x.nisn===sess.id);
+ const rows=MAPEL.map(m=>({m,g:db.grades[`${s.kelas}|${m}|${s.nisn}`]})).map(r=>({...r,f:final(r.g)}));const fl=rows.filter(r=>r.f!==null);
+ const avg=fl.length?(fl.reduce((a,r)=>a+r.f,0)/fl.length).toFixed(1):'—';
+ V.innerHTML=`<h2>Nilai Saya</h2><p class="sub">${esc(s.nama)} · NISN ${esc(s.nisn)} · ${esc(s.kelas)} · Hanya lihat.</p><div class="stats"><div class="card"><span>Rata-rata</span><strong>${avg}</strong></div><div class="card"><span>Mapel terisi</span><strong>${fl.length}/${MAPEL.length}</strong></div></div>
+ <div class="card">${table(['Mata Pelajaran','Tugas','Harian','Formatif','Sumatif','Nilai Akhir'],rows.map(r=>`<tr><td>${esc(r.m)}</td>${FIELDS.map(f=>`<td>${esc(r.g?.[f]??'—')||'—'}</td>`).join('')}<td class="fin">${r.f===null?'—':r.f.toFixed(1)}</td></tr>`).join(''))}</div>`}
+
+function nilaiStaf(){const kl=sess.role==='guru'&&KELAS.includes(sess.kelas)?KELAS:KELAS;
+ V.innerHTML=`<h2>Input Nilai</h2><p class="sub">Isi nilai 0–100. Nilai akhir = rata-rata empat komponen.</p><div class="card"><div class="bar">
+ <div><label for="kk">Kelas</label><select id="kk">${kl.map(k=>`<option${sess.kelas===k?' selected':''}>${k}</option>`).join('')}</select></div>
+ <div><label for="mm">Mata Pelajaran</label><select id="mm">${MAPEL.map(m=>`<option${sess.mapel===m?' selected':''}>${esc(m)}</option>`).join('')}</select></div>
+ <button class="btn p" id="sv">Simpan Nilai</button></div><div id="tb"></div><div id="nt" class="note hidden" role="status"></div></div>`;
+ const draw=()=>{const k=$('#kk').value,m=$('#mm').value;
+  $('#tb').innerHTML=table(['No','Nama','NISN',...FIELDS.map(f=>f[0].toUpperCase()+f.slice(1)),'Akhir'],db.students.filter(s=>s.kelas===k).map((s,i)=>{const g=db.grades[`${k}|${m}|${s.nisn}`]||{};
+   return`<tr><td>${i+1}</td><td>${esc(s.nama)}</td><td>${esc(s.nisn)}</td>${FIELDS.map(f=>`<td><input type="number" min="0" max="100" step="1" data-n="${s.nisn}" data-f="${f}" value="${esc(g[f]??'')}" aria-label="${f} ${esc(s.nama)}"></td>`).join('')}<td class="fin" id="f${s.nisn}">${final(g)===null?'—':final(g).toFixed(1)}</td></tr>`}).join(''))};
+ $('#kk').onchange=draw;$('#mm').onchange=draw;
+ $('#tb').oninput=e=>{const n=e.target.dataset.n;if(!n)return;const g={};document.querySelectorAll(`[data-n="${n}"]`).forEach(i=>g[i.dataset.f]=i.value);const f=final(g);$('#f'+n).textContent=f===null?'—':f.toFixed(1)};
+ $('#sv').onclick=()=>{const k=$('#kk').value,m=$('#mm').value,rows={};
+  document.querySelectorAll('#tb input').forEach(i=>(rows[i.dataset.n]??={})[i.dataset.f]=i.value);
+  for(const g of Object.values(rows))for(const v of Object.values(g))if(v!==''&&(!Number.isInteger(+v)||+v<0||+v>100)){nt('Nilai harus bilangan bulat 0–100.');return}
+  for(const[n,g]of Object.entries(rows)){const key=`${k}|${m}|${n}`;if(Object.values(g).every(v=>v===''))delete db.grades[key];else db.grades[key]=g}
+  save();nt('Nilai tersimpan.')};
+ const nt=t=>{const e=$('#nt');e.textContent=t;e.classList.remove('hidden')};
+ draw()}
+
+/* ===== MULAI ===== */
+try{const s=JSON.parse(sessionStorage.getItem('lms_s'));if(s&&PERM[s.role]){sess=s;start()}}catch(e){}
+</script>
+</body>
+</html>
